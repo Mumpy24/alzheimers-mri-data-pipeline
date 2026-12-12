@@ -3,6 +3,7 @@
 [![CI](https://github.com/mumpy24/alzheimers-mri-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/mumpy24/alzheimers-mri-data-pipeline/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
 ![Coverage](https://img.shields.io/badge/coverage-97%25-brightgreen)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 `admri` turns a raw longitudinal brain-MRI dataset (BIDS layout) into a ML-ready dataset of
 **baseline → follow-up change images (Δ-MRI)** that you can *prove* is free of the data-quality
@@ -191,3 +192,7 @@ This is a data-engineering project; it is honest about what it does not do yet:
 - Gorgolewski, K. J. et al. (2016). *The brain imaging data structure (BIDS).* Scientific Data, 3, 160044.
 - Esteban, O. et al. (2017). *MRIQC: Advancing the automatic prediction of image quality in MRI
   from unseen sites.* PLOS ONE, 12(9), e0184661.
+
+## License
+
+[MIT](LICENSE) © 2026 Shreya Jha
