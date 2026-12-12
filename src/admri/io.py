@@ -28,6 +28,14 @@ def sha256_file(path: str | Path, chunk_size: int = 1 << 20) -> str:
     return digest.hexdigest()
 
 
+def read_nifti_image(path: str | Path) -> nib.Nifti1Image:
+    """``nib.load`` narrowed to NIfTI (NIfTI-2 subclasses NIfTI-1)."""
+    img = nib.load(str(path))
+    if not isinstance(img, nib.Nifti1Image):
+        raise ValueError(f"Not a NIfTI image: {path}")
+    return img
+
+
 def load_nifti(path: str | Path) -> tuple[np.ndarray, np.ndarray, tuple[float, ...]]:
     """Load a NIfTI file as ``(float32 data, 4x4 affine, voxel spacing)``.
 
@@ -39,7 +47,7 @@ def load_nifti(path: str | Path) -> tuple[np.ndarray, np.ndarray, tuple[float, .
     if not is_nifti(path):
         raise ValueError(f"Only NIfTI (.nii / .nii.gz) files are supported: {path}")
 
-    img = nib.load(str(path))
+    img = read_nifti_image(path)
     data = np.asarray(img.dataobj, dtype=np.float32)
     if data.ndim == 4 and data.shape[3] == 1:
         data = data[..., 0]

@@ -74,7 +74,7 @@ All four injected faults are caught, and each one is explained in `data/out/repo
 from torch.utils.data import DataLoader
 from admri.loader import DeltaPairDataset
 
-train = DeltaPairDataset("data/out", "train")   # runs the audit first; refuses tampered data
+train = DeltaPairDataset("data/out", "train")  # runs the audit first; refuses tampered data
 loader = DataLoader(train, batch_size=8, shuffle=True)
 batch = next(iter(loader))  # {"delta": (8, 1, X, Y, Z), "converter": ..., "interval_years": ...}
 ```
