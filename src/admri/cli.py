@@ -1,4 +1,4 @@
-"""Command-line interface: ``admri synth | run | audit``."""
+"""Command-line interface: ``admri synth | oasis2 | run | audit``."""
 
 from __future__ import annotations
 
@@ -23,6 +23,23 @@ def _cmd_synth(args: argparse.Namespace) -> int:
         overwrite=args.overwrite,
     )
     print(f"Synthetic BIDS dataset written to {root}")
+    return 0
+
+
+def _cmd_oasis2(args: argparse.Namespace) -> int:
+    from admri.adapters.oasis2 import convert_oasis2
+
+    root = convert_oasis2(
+        args.raw,
+        args.demographics,
+        args.output,
+        subjects=args.subjects,
+        per_group=args.per_group,
+        run=args.run,
+        register=not args.no_register,
+        overwrite=args.overwrite,
+    )
+    print(f"OASIS-2 subset written as BIDS to {root}")
     return 0
 
 
@@ -64,6 +81,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--inject-faults", action="store_true", help="add corrupt/duplicate scans")
     p.add_argument("--overwrite", action="store_true")
     p.set_defaults(func=_cmd_synth)
+
+    p = sub.add_parser("oasis2", help="convert a subset of OASIS-2 into BIDS for admri")
+    p.add_argument("raw", type=Path, help="folder holding the extracted OAS2_RAW archives")
+    p.add_argument("demographics", type=Path, help="OASIS-2 longitudinal demographics as CSV")
+    p.add_argument("output", type=Path)
+    p.add_argument("--subjects", nargs="+", metavar="OAS2_XXXX", help="subjects to convert")
+    p.add_argument("--per-group", type=int, help="first N subjects of each OASIS group")
+    p.add_argument("--run", type=int, default=1, help="which mpr-N acquisition to use")
+    p.add_argument(
+        "--no-register",
+        action="store_true",
+        help="skip rigid registration (layout testing only: deltas will be meaningless)",
+    )
+    p.add_argument("--overwrite", action="store_true")
+    p.set_defaults(func=_cmd_oasis2)
 
     p = sub.add_parser("run", help="run the pipeline on a BIDS dataset")
     p.add_argument("bids", type=Path)
