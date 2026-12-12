@@ -22,6 +22,8 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 
+from admri.io import read_nifti_image
+
 # (fractional brain shrinkage per year, fractional ventricle growth per year)
 ATROPHY_RATES = {"CN": (0.004, 0.02), "MCI": (0.010, 0.05), "AD": (0.020, 0.09)}
 CONVERTER_RATES = (0.016, 0.075)
@@ -180,7 +182,7 @@ def _inject_faults(
 
     # 1. NaN slab (e.g. failed reconstruction).
     f = subs[0] / "ses-02" / "anat" / f"{subs[0].name}_ses-02_T1w.nii.gz"
-    img = nib.load(str(f))
+    img = read_nifti_image(f)
     data = np.asarray(img.dataobj, dtype=np.float32)
     data[:, :, data.shape[2] // 2] = np.nan
     nib.save(nib.Nifti1Image(data, img.affine), str(f))
@@ -199,7 +201,7 @@ def _inject_faults(
 
     # 4. Follow-up that was never registered to the baseline (shifted origin).
     f = subs[3] / "ses-02" / "anat" / f"{subs[3].name}_ses-02_T1w.nii.gz"
-    img = nib.load(str(f))
+    img = read_nifti_image(f)
     shifted = img.affine.copy()
     shifted[:3, 3] += 4.5
     nib.save(nib.Nifti1Image(np.asarray(img.dataobj), shifted), str(f))
