@@ -69,6 +69,20 @@ All four injected faults are caught, and each one is explained in `data/out/repo
 | sub-041 | ses-01 | duplicate_content: sub-003/ses-01, sub-041/ses-01 |
 | sub-004 pairs | | Affine mismatch: scans are not co-registered |
 
+### Running on real scans
+
+[`docs/real_data.md`](docs/real_data.md) walks through a small run on
+[OASIS-2](https://sites.wustl.edu/oasisbrains/home/oasis-2), a public longitudinal Alzheimer's
+cohort. `admri oasis2` converts a few subjects into the layout above, maps CDR to CN/MCI/AD,
+and rigidly registers each follow-up to its baseline so the Δ-images measure change rather than
+head position:
+
+```bash
+pip install -e ".[register]"
+admri oasis2 data/oasis2_raw data/oasis_longitudinal.csv data/oasis2_bids --per-group 2
+admri -v run data/oasis2_bids data/oasis2_out && admri audit data/oasis2_out
+```
+
 ### Training on the output
 
 ```python
@@ -147,7 +161,7 @@ method and seed, pair strategy and affine tolerance.
 
 ```bash
 make install   # editable install with dev + viz extras
-make test      # pytest with coverage (47 tests, ~97% line coverage)
+make test      # pytest with coverage (56 tests, ~97% line coverage)
 make lint      # ruff + ruff format + mypy
 make figure    # regenerate docs/delta_example.png from pipeline output
 ```
@@ -170,7 +184,8 @@ src/admri/
 ├── loader.py         # framework-agnostic training dataset
 ├── report.py         # Markdown report
 ├── synthetic.py      # phantom cohort with atrophy + fault injection
-└── cli.py            # `admri synth | run | audit`
+├── adapters/oasis2.py # OASIS-2 → BIDS conversion with rigid registration
+└── cli.py            # `admri synth | oasis2 | run | audit`
 ```
 
 ## Limitations and roadmap
@@ -181,7 +196,8 @@ This is a data-engineering project; it is honest about what it does not do yet:
   pipeline verifies this and excludes violations, but does not register. Next step: an
   optional ANTsPy/`antspyx` rigid + affine stage, or ingesting fMRIPrep/FreeSurfer outputs.
 - **No skull-stripping or bias-field correction** (N4) yet.
-- **Real-cohort adapters**: ADNI and OASIS-3 metadata mapping to the BIDS sessions schema.
+- **More real-cohort adapters**: OASIS-2 is supported (`admri oasis2`); ADNI and OASIS-3
+  metadata mapping is next.
 - **Regional features**: atlas-based volume change (e.g. hippocampus) alongside voxel-wise Δ.
 - **Storage**: Zarr/Parquet export and DVC integration for large cohorts.
 
